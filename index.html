@@ -1,0 +1,327 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pikmin English Garden - Reliable Classroom Edition</title>
+    <style>
+        :root {
+            --bg-color: #f3efe0;
+            --earth-brown: #6d4c41;
+            --leaf-green: #4caf50;
+            --soft-cream: #faf8f5;
+            --text-dark: #3e2723;
+            --accent-blue: #29b6f6;
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
+        body { background-color: var(--bg-color); color: var(--text-dark); padding: 20px; min-height: 100vh; }
+        
+        .container { max-width: 800px; margin: 0 auto; background: var(--soft-cream); border: 4px solid var(--earth-brown); border-radius: 30px; padding: 30px; box-shadow: 0 10px 0px rgba(62, 39, 35, 0.15); }
+        h1 { text-align: center; color: var(--earth-brown); margin-bottom: 20px; }
+        p.subtitle { text-align: center; color: #795548; font-style: italic; margin-bottom: 30px; }
+
+        .mode-toggle { display: flex; justify-content: center; gap: 20px; margin-bottom: 30px; }
+        .toggle-btn { padding: 10px 25px; border: 2px solid var(--earth-brown); border-radius: 15px; cursor: pointer; font-weight: bold; background: white; }
+        .toggle-btn.active { background: var(--leaf-green); color: white; }
+
+        /* Teacher View */
+        .unit-section { background: #efebe9; border: 2px dashed var(--earth-brown); border-radius: 20px; padding: 20px; margin-bottom: 25px; }
+        .unit-title { font-size: 1.3rem; font-weight: bold; color: var(--earth-brown); margin-bottom: 15px; border-bottom: 3px solid var(--leaf-green); display: inline-block; }
+        .entry-row { display: flex; gap: 10px; margin-bottom: 10px; }
+        input[type="text"] { flex: 1; padding: 12px; border: 2px solid #b0bec5; border-radius: 8px; font-size: 1rem; }
+        .btn-add { background: #81c784; color: white; border: 2px solid #388e3c; border-radius: 10px; padding: 8px 15px; cursor: pointer; font-weight: bold; }
+        .save-zone { background: #e3f2fd; border: 3px solid var(--accent-blue); border-radius: 20px; padding: 20px; text-align: center; }
+        
+        /* Student View */
+        .code-box { text-align: center; padding: 40px 20px; }
+        .code-input { font-size: 2.5rem; padding: 10px; width: 180px; text-align: center; border: 4px solid var(--earth-brown); border-radius: 15px; margin: 20px 0; letter-spacing: 2px; }
+
+        /* Game Elements */
+        .garden-container { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 20px; margin-top: 20px; }
+        .pot-card { background: white; border: 3px solid var(--earth-brown); border-radius: 20px; padding: 20px; text-align: center; width: 220px; cursor: pointer; box-shadow: 0 6px 0 var(--earth-brown); }
+        .pot-art { width: 70px; height: 50px; background: #d84315; border: 3px solid var(--earth-brown); border-radius: 5px 5px 25px 25px; margin: 15px auto; }
+        .quiz-card { background: white; border: 3px solid var(--earth-brown); border-radius: 20px; padding: 25px; text-align: center; margin-top: 15px; }
+        .option-btn { display: block; width: 100%; background: #fff; border: 2px solid var(--earth-brown); border-radius: 15px; padding: 15px; font-size: 1.2rem; margin-bottom: 10px; text-align: left; cursor: pointer; }
+        .audio-btn { background: var(--accent-blue); color: white; border: none; border-radius: 50%; width: 60px; height: 60px; font-size: 1.5rem; cursor: pointer; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="mode-toggle">
+            <button id="nav-teacher" class="toggle-btn active" onclick="switchView('teacher')">⚙️ Teacher Dashboard</button>
+            <button id="nav-student" class="toggle-btn" onclick="switchView('student')">🎮 Student iPad Portal</button>
+        </div>
+
+        <div id="view-teacher">
+            <h1>🌱 Pikmin Lesson Manager</h1>
+            <p class="subtitle">Set up your vocabulary, assign a lesson number, and save it directly to the browser.</p>
+
+            <div style="text-align: center; margin-bottom: 25px;">
+                <label style="font-weight: bold; font-size: 1.2rem;">Select Lesson Number: </label>
+                <select id="lesson-number" style="font-size: 1.2rem; padding: 8px; border-radius: 8px; border: 2px solid var(--earth-brown);" onchange="loadSelectedLesson()">
+                    <option value="1001">Lesson 1001</option>
+                    <option value="1002">Lesson 1002</option>
+                    <option value="1003">Lesson 1003</option>
+                    <option value="1004">Lesson 1004</option>
+                </select>
+            </div>
+
+            <div class="unit-section">
+                <div class="unit-title">🍄 Unit 3 Target Vocabulary</div>
+                <div id="u3-box"></div>
+                <button class="btn-add" onclick="addInputRow('u3-box', '')">+ Add Word</button>
+            </div>
+
+            <div class="unit-section">
+                <div class="unit-title">🌟 Unit 4 Target Vocabulary</div>
+                <div id="u4-box"></div>
+                <button class="btn-add" onclick="addInputRow('u4-box', '')">+ Add Word</button>
+            </div>
+
+            <div class="unit-section" style="background: #f1f8e9;">
+                <div class="unit-title" style="color:#2e7d32;">🗣️ Phonics Sounds</div>
+                <div id="phonics-box"></div>
+                <button class="btn-add" style="background:#4caf50;" onclick="addInputRow('phonics-box', '')">+ Add Sound</button>
+            </div>
+
+            <div class="save-zone">
+                <button class="toggle-btn" style="background: var(--leaf-green); color: white; font-size: 1.2rem; width: 100%; max-width: 300px;" onclick="saveLessonToStorage()">💾 Save Lesson Data</button>
+                <p id="save-status" style="margin-top: 10px; color: #2e7d32; font-weight: bold; display: none;">Saved successfully!</p>
+            </div>
+        </div>
+
+        <div id="view-student" style="display: none;">
+            
+            <div id="student-auth" class="code-box">
+                <h2>🍄 Welcome to the Pikmin Garden</h2>
+                <p style="color:#795548;">Enter the 4-digit Lesson Number written on the board:</p>
+                <input type="text" id="student-pin" class="code-input" placeholder="1001" maxlength="4" inputmode="numeric"><br>
+                <button class="toggle-btn" style="background: var(--accent-blue); color: white; font-size: 1.2rem;" onclick="studentLogin()">Launch Game</button>
+            </div>
+
+            <div id="student-game-hub" style="display: none;">
+                <h1 style="text-align: center;">🏡 Your Lesson Garden</h1>
+                <p class="subtitle">Choose a pot to sprout your Pikmin targets!</p>
+
+                <div class="garden-container">
+                    <div class="pot-card" onclick="startActivity(1)">
+                        <h3>🪴 Pot 1: Review</h3>
+                        <div class="pot-art"></div>
+                        <p style="font-size:0.85rem; color:#795548;">Tap cards to hear audio definitions.</p>
+                    </div>
+                    <div class="pot-card" onclick="startActivity(2)">
+                        <h3>🪴 Pot 2: Quiz</h3>
+                        <div class="pot-art" style="background:#0288d1;"></div>
+                        <p style="font-size:0.85rem; color:#795548;">Multi-choice vocabulary check.</p>
+                    </div>
+                    <div class="pot-card" onclick="startActivity(3)">
+                        <h3>🪴 Pot 3: Phonics</h3>
+                        <div class="pot-art" style="background:#fbc02d;"></div>
+                        <p style="font-size:0.85rem; color:#795548;">Match the phonic listening tracks.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="student-activity-panel" style="display: none; margin-top: 20px;">
+                <button class="toggle-btn" style="background: #b0bec5; margin-bottom: 15px;" onclick="backToHub()">⬅ Back to Garden</button>
+                <div id="activity-content" class="quiz-card"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Baseline configurations
+        const fallbackCurriculum = {
+            u3: ['apple', 'banana', 'orange'],
+            u4: ['cat', 'dog', 'rabbit'],
+            phonics: ['sh', 'ch', 'th']
+        };
+
+        let activeLessonData = null;
+        let currentScore = 0;
+        let currentQuestion = 0;
+        let activeQuizPool = [];
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSelectedLesson();
+            
+            // Check if student explicitly loaded via URL shortcut
+            if(window.location.search.includes('mode=student')) {
+                switchView('student');
+            }
+        });
+
+        function switchView(viewMode) {
+            if(viewMode === 'teacher') {
+                document.getElementById('view-teacher').style.display = 'block';
+                document.getElementById('view-student').style.display = 'none';
+                document.getElementById('nav-teacher').className = 'toggle-btn active';
+                document.getElementById('nav-student').className = 'toggle-btn';
+            } else {
+                document.getElementById('view-teacher').style.display = 'none';
+                document.getElementById('view-student').style.display = 'block';
+                document.getElementById('nav-teacher').className = 'toggle-btn';
+                document.getElementById('nav-student').className = 'toggle-btn active';
+                document.getElementById('student-auth').style.display = 'block';
+                document.getElementById('student-game-hub').style.display = 'none';
+                document.getElementById('student-activity-panel').style.display = 'none';
+            }
+        }
+
+        function addInputRow(boxId, value = '') {
+            const box = document.getElementById(boxId);
+            const div = document.createElement('div');
+            div.className = 'entry-row';
+            div.innerHTML = `
+                <input type="text" class="vocab-item" value="${value}" placeholder="Type target element...">
+                <button class="toggle-btn" style="background:#e57373; color:white; padding: 5px 12px;" onclick="this.parentElement.remove()">×</button>
+            `;
+            box.appendChild(div);
+        }
+
+        function loadSelectedLesson() {
+            const lessonNum = document.getElementById('lesson-number').value;
+            document.getElementById('u3-box').innerHTML = '';
+            document.getElementById('u4-box').innerHTML = '';
+            document.getElementById('phonics-box').innerHTML = '';
+
+            const localData = localStorage.getItem(`lesson_${lessonNum}`);
+            if(localData) {
+                const parsed = JSON.parse(localData);
+                parsed.u3.forEach(w => addInputRow('u3-box', w));
+                parsed.u4.forEach(w => addInputRow('u4-box', w));
+                parsed.phonics.forEach(s => addInputRow('phonics-box', s));
+            } else {
+                fallbackCurriculum.u3.forEach(w => addInputRow('u3-box', w));
+                fallbackCurriculum.u4.forEach(w => addInputRow('u4-box', w));
+                fallbackCurriculum.phonics.forEach(s => addInputRow('phonics-box', s));
+            }
+        }
+
+        function saveLessonToStorage() {
+            const lessonNum = document.getElementById('lesson-number').value;
+            const getValues = (boxId) => Array.from(document.querySelectorAll(`#${boxId} .vocab-item`)).map(i => i.value.trim()).filter(v => v !== '');
+
+            const lessonPayload = {
+                u3: getValues('u3-box'),
+                u4: getValues('u4-box'),
+                phonics: getValues('phonics-box')
+            };
+
+            localStorage.setItem(`lesson_${lessonNum}`, JSON.stringify(lessonPayload));
+            
+            const status = document.getElementById('save-status');
+            status.style.display = 'block';
+            setTimeout(() => status.style.display = 'none', 2000);
+        }
+
+        function studentLogin() {
+            const pin = document.getElementById('student-pin').value.trim();
+            const stored = localStorage.getItem(`lesson_${pin}`);
+            
+            if(stored) {
+                activeLessonData = JSON.parse(stored);
+            } else {
+                alert("Lesson target not modified yet. Loading default study template.");
+                activeLessonData = fallbackCurriculum;
+            }
+
+            document.getElementById('student-auth').style.display = 'none';
+            document.getElementById('student-game-hub').style.display = 'block';
+        }
+
+        /* --- SOUND ENGINE --- */
+        function triggerVoice(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const speech = new SpeechSynthesisUtterance(text);
+                speech.lang = 'en-US';
+                speech.rate = 0.85;
+                window.speechSynthesis.speak(speech);
+            }
+        }
+
+        function startActivity(actType) {
+            document.getElementById('student-game-hub').style.display = 'none';
+            document.getElementById('student-activity-panel').style.display = 'block';
+            const stage = document.getElementById('activity-content');
+            stage.innerHTML = '';
+
+            const allWords = [...activeLessonData.u3, ...activeLessonData.u4];
+
+            if(actType === 1) {
+                stage.innerHTML = `<h2 style="margin-bottom:15px;">Flashcard Audio Review</h2>`;
+                allWords.forEach(word => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.style.textAlign = 'center';
+                    btn.innerHTML = `<strong>${word}</strong><br>🔊 Tap to Play Sound`;
+                    btn.onclick = () => triggerVoice(word);
+                    stage.appendChild(btn);
+                });
+            }
+            else if(actType === 2 || actType === 3) {
+                currentScore = 0; currentQuestion = 0; activeQuizPool = [];
+                const pool = (actType === 2) ? allWords : activeLessonData.phonics;
+                
+                if(pool.length < 2) return alert("Add more words first!");
+
+                for(let i=0; i<5; i++) {
+                    const correct = pool[Math.floor(Math.random() * pool.length)];
+                    let wrong = pool[Math.floor(Math.random() * pool.length)];
+                    while(wrong === correct) { wrong = pool[Math.floor(Math.random() * pool.length)]; }
+
+                    activeQuizPool.push({
+                        correct: correct,
+                        choices: [correct, wrong].sort(() => 0.5 - Math.random())
+                    });
+                }
+                runQuizLoop();
+            }
+        }
+
+        function runQuizLoop() {
+            const stage = document.getElementById('activity-content');
+            stage.innerHTML = '';
+
+            if(currentQuestion >= activeQuizPool.length) {
+                stage.innerHTML = `
+                    <h2>🌸 Activity Cleared!</h2>
+                    <p style="font-size: 1.5rem; margin: 15px 0;">Score: ${currentScore} / ${activeQuizPool.length}</p>
+                    <button class="toggle-btn" style="background:var(--leaf-green); color:white;" onclick="backToHub()">Return to Garden</button>
+                `;
+                return;
+            }
+
+            const item = activeQuizPool[currentQuestion];
+            stage.innerHTML = `
+                <h3>Item ${currentQuestion + 1} of ${activeQuizPool.length}</h3>
+                <button class="audio-btn" onclick="triggerVoice('${item.correct}')">🔊 Listen</button>
+                <h2 style="margin-bottom:20px;">Tap the matching target:</h2>
+            `;
+            setTimeout(() => triggerVoice(item.correct), 300);
+
+            item.choices.forEach(choice => {
+                const b = document.createElement('button');
+                b.className = 'option-btn';
+                b.innerText = choice;
+                b.onclick = () => {
+                    if(choice === item.correct) currentScore++;
+                    currentQuestion++;
+                    runQuizLoop();
+                };
+                stage.appendChild(b);
+            });
+        }
+
+        function backToHub() {
+            window.speechSynthesis.cancel();
+            document.getElementById('student-activity-panel').style.display = 'none';
+            document.getElementById('student-game-hub').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
